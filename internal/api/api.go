@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"strconv"
 
@@ -91,6 +92,13 @@ func (s *server) symbols(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *server) submit(w http.ResponseWriter, r *http.Request) {
+	// Requiring application/json forces a CORS preflight for cross-site pages,
+	// which this server never approves, so a random web page cannot place orders
+	// through the user's browser (CSRF). DELETE already triggers a preflight.
+	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
+		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Content-Type must be application/json")
+		return
+	}
 	var in engine.NewOrder
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()

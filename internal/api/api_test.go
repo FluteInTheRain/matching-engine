@@ -22,6 +22,9 @@ func newServer(t *testing.T) http.Handler {
 func do(t *testing.T, h http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	return rec
@@ -164,5 +167,28 @@ func TestZeroMeansAll(t *testing.T) {
 	}
 	if d := decode[engine.Depth](t, do(t, h, "GET", "/books/AAA?levels=0", "")); len(d.Bids) != 3 {
 		t.Fatalf("levels=0 should return all, got %d", len(d.Bids))
+	}
+}
+
+// CSRF guard: a cross-site form can send text/plain without a preflight.
+func TestSubmitRequiresJSONContentType(t *testing.T) {
+	h := newServer(t)
+	for _, ct := range []string{"", "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"} {
+		req := httptest.NewRequest("POST", "/orders", strings.NewReader(`{"symbol":"AAA","side":"BUY","price":1,"quantity":1}`))
+		if ct != "" {
+			req.Header.Set("Content-Type", ct)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusUnsupportedMediaType || errCode(t, rec) != "unsupported_media_type" {
+			t.Errorf("content-type %q: got %d %s", ct, rec.Code, rec.Body)
+		}
+	}
+	req := httptest.NewRequest("POST", "/orders", strings.NewReader(`{"symbol":"AAA","side":"BUY","price":1,"quantity":1}`))
+	req.Header.Set("Content-Type", "application/json; charset=utf-8")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Errorf("json with charset must be accepted, got %d", rec.Code)
 	}
 }

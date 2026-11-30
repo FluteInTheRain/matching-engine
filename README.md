@@ -6,6 +6,9 @@ Project 1 of a learning project: a trading system platform. Docs, decisions and 
 
 Status: **MVP** (in-memory, limit orders only, one mutex). Not production grade.
 
+Security note: there is no authentication. It listens on `127.0.0.1` by default; do not expose it to a network.
+`POST /orders` requires `Content-Type: application/json` (blocks cross-site form posts from a browser).
+
 ## Run
 
 ```

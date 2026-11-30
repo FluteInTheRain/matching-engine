@@ -3,7 +3,7 @@
 # Start the server first: make run
 set -euo pipefail
 BASE=${BASE:-http://127.0.0.1:8080}
-post() { curl -s -X POST "$BASE/orders" -H 'Content-Type: application/json' -d "$1"; echo; }
+post() { curl -s -X POST "$BASE/orders" -H 'Content-Type: application/json' -d "$1"; echo; }  # JSON content type is required
 show() { echo "--- book"; curl -s "$BASE/books/AAA?levels=5"; echo; }
 
 echo "== Example 1: three sells, then a buy that sweeps two levels"
