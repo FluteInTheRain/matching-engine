@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matching Engine Demo</title>
+<style>
+  :root { --bg:#fff; --fg:#1b1f24; --muted:#6b7280; --line:#e5e7eb; --bid:#0a7d3c; --ask:#b42318; --bidbg:#e8f6ee; --askbg:#fdecea; --accent:#2457d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --fg:#e6e8eb; --muted:#9aa3af; --line:#2a2f37; --bid:#4ade80; --ask:#f87171; --bidbg:#12301f; --askbg:#3a1a18; --accent:#7aa2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
+  h1 { font-size:18px; margin:0 0 12px; }
+  h2 { font-size:13px; margin:0 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align:right; padding:3px 6px; }
+  th { color:var(--muted); font-weight:500; }
+  .bid td { background:var(--bidbg); color:var(--bid); }
+  .ask td { background:var(--askbg); color:var(--ask); }
+  .best { display:flex; gap:16px; margin-bottom:8px; }
+  form { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:2px; }
+  input, select, button { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  button { cursor:pointer; background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.secondary { background:transparent; color:var(--fg); border-color:var(--line); }
+  .full { grid-column: 1 / -1; }
+  #msg { margin-top:8px; min-height:1.4em; font-size:13px; }
+  #msg.err { color:var(--ask); }
+  #msg.ok { color:var(--bid); }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>Matching Engine <span class="muted" id="sym"></span></h1>
+<div class="grid">
+  <div class="card">
+    <h2>Place order</h2>
+    <form id="orderForm">
+      <label>Symbol <select id="symbol"></select></label>
+      <label>Side <select id="side"><option>BUY</option><option>SELL</option></select></label>
+      <label>Price <input id="price" type="number" min="1" step="1" value="100" required></label>
+      <label>Quantity <input id="qty" type="number" min="1" step="1" value="10" required></label>
+      <button class="full" type="submit">Submit limit order</button>
+    </form>
+    <form id="cancelForm" style="margin-top:12px">
+      <label>Cancel order id <input id="cid" type="number" min="1" required></label>
+      <button class="secondary" type="submit" style="align-self:end">Cancel</button>
+    </form>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <h2>Order book</h2>
+    <div class="best"><span>Best bid: <b id="bb">-</b></span><span>Best ask: <b id="ba">-</b></span></div>
+    <table><thead><tr><th>Price</th><th>Qty</th><th>Orders</th></tr></thead>
+      <tbody id="asks"></tbody>
+      <tbody id="bids"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Recent trades</h2>
+    <table><thead><tr><th>#</th><th>Price</th><th>Qty</th><th>Taker</th></tr></thead><tbody id="trades"></tbody></table>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const msg = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
+
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ? `${data.error.code}: ${data.error.message}` : res.statusText);
+  return data;
+}
+
+function rows(levels, cls, reverse) {
+  const list = reverse ? [...levels].reverse() : levels;
+  return list.map(l => `<tr class="${cls}"><td>${l.price}</td><td>${l.quantity}</td><td>${l.orders}</td></tr>`).join('');
+}
+
+async function refresh() {
+  const s = $('symbol').value; if (!s) return;
+  $('sym').textContent = s;
+  try {
+    const [d, t] = await Promise.all([api('GET', `/books/${s}?levels=10`), api('GET', `/trades?symbol=${s}&limit=10`)]);
+    $('bb').textContent = d.best_bid ? d.best_bid.price : '-';
+    $('ba').textContent = d.best_ask ? d.best_ask.price : '-';
+    $('asks').innerHTML = rows(d.asks, 'ask', true);   // highest ask on top, best ask next to the spread
+    $('bids').innerHTML = rows(d.bids, 'bid', false);
+    $('trades').innerHTML = [...t].reverse().map(x => `<tr><td>${x.id}</td><td>${x.price}</td><td>${x.quantity}</td><td>${x.taker_side}</td></tr>`).join('');
+  } catch (e) { msg(e.message, 'err'); }
+}
+
+$('orderForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    const r = await api('POST', '/orders', { symbol: $('symbol').value, side: $('side').value, price: +$('price').value, quantity: +$('qty').value });
+    const n = r.events.filter(e => e.type === 'trade').length;
+    msg(`Order #${r.order.id} ${r.order.status}, filled ${r.order.filled_quantity}/${r.order.quantity} in ${n} trade(s)`, 'ok');
+    refresh();
+  } catch (e) { msg(e.message, 'err'); }
+});
+
+$('cancelForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    const r = await api('DELETE', `/orders/${$('cid').value}`);
+    msg(`Order #${r.order.id} ${r.order.status}`, 'ok');
+    refresh();
+  } catch (e) { msg(e.message, 'err'); }
+});
+
+$('symbol').addEventListener('change', refresh);
+
+(async () => {
+  const syms = await api('GET', '/symbols');
+  $('symbol').innerHTML = syms.map(s => `<option>${s.symbol}</option>`).join('');
+  refresh();
+  setInterval(refresh, 1000);
+})();
+</script>
+</body>
+</html>

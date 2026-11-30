@@ -1,0 +1,41 @@
+# matching-engine
+
+Order Book and Matching Engine in Go (Price-Time Priority, partial fills, cancel, REST API).
+Project 1 of a learning project: a trading system platform. Docs, decisions and roadmap live in
+[trading-hub](https://github.com/FluteInTheRain/trading-hub).
+
+Status: **MVP** (in-memory, limit orders only, one mutex). Not production grade.
+
+## Run
+
+```
+make run          # http://127.0.0.1:8080  (open it in a browser for the demo page)
+make demo         # in another terminal: walks through the analysis examples with curl
+make race         # tests with the race detector
+```
+
+Flags: `-addr 127.0.0.1:8080`, `-symbols AAA:1,BBB:5` (symbol:tick size).
+
+## API
+
+| Method | Path | What |
+|---|---|---|
+| POST | `/orders` | `{"symbol":"AAA","side":"BUY","price":100,"quantity":10}` |
+| DELETE | `/orders/{id}` | cancel |
+| GET | `/orders/{id}` | one order |
+| GET | `/books/{symbol}?levels=N` | best bid/ask + depth |
+| GET | `/trades?symbol=AAA&limit=50` | recent trades |
+| GET | `/symbols`, `/healthz` | config, liveness |
+
+Price and quantity are integers (ADR-0002). `POST` and `DELETE` return `{"order": ..., "events": [...]}`,
+the ordered list of everything that happened (ADR-0005). Errors: `{"error":{"code","message"}}`.
+
+## Layout
+
+```
+engine/          core, no I/O, importable by other repos
+internal/api/    REST + demo page
+cmd/exchange/    main
+```
+
+Design: trading-hub `architecture/p1-design.md`. Requirements and edge cases: `specs/01-matching-engine-analysis.md`.
