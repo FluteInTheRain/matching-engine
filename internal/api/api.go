@@ -17,7 +17,12 @@ import (
 //go:embed web/index.html
 var web embed.FS
 
-const maxBodyBytes = 1 << 20
+const (
+	maxBodyBytes = 1 << 20
+	// maxPage bounds how many levels or trades one response may hold. 0 means
+	// "as many as allowed" (this), not "everything"; larger values are rejected.
+	maxPage = 1000
+)
 
 type server struct{ e *engine.Engine }
 
@@ -154,16 +159,19 @@ func (s *server) cancel(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
-// intParam reads an optional non-negative integer query parameter.
+// intParam reads an optional page-size query parameter in 0..maxPage (0 = maxPage).
 func intParam(w http.ResponseWriter, r *http.Request, name string, def int) (int, bool) {
 	raw := r.URL.Query().Get(name)
 	if raw == "" {
 		return def, true
 	}
 	n, err := strconv.Atoi(raw)
-	if err != nil || n < 0 {
-		writeError(w, http.StatusBadRequest, "bad_request", name+" must be a non-negative integer")
+	if err != nil || n < 0 || n > maxPage {
+		writeError(w, http.StatusBadRequest, "bad_request", name+" must be an integer from 0 to "+strconv.Itoa(maxPage))
 		return 0, false
+	}
+	if n == 0 {
+		n = maxPage
 	}
 	return n, true
 }

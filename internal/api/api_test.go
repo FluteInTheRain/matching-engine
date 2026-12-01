@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -159,14 +160,29 @@ func TestOversizedBodyRejected(t *testing.T) {
 	}
 }
 
-// levels=0 and limit=0 mean "all" (documented behaviour).
-func TestZeroMeansAll(t *testing.T) {
+// levels=0 means "up to maxPage", not unbounded.
+func TestZeroMeansMax(t *testing.T) {
 	h := newServer(t)
 	for i := 0; i < 3; i++ {
 		do(t, h, "POST", "/orders", `{"symbol":"AAA","side":"BUY","price":`+strings.Repeat("1", i+1)+`,"quantity":1}`)
 	}
 	if d := decode[engine.Depth](t, do(t, h, "GET", "/books/AAA?levels=0", "")); len(d.Bids) != 3 {
-		t.Fatalf("levels=0 should return all, got %d", len(d.Bids))
+		t.Fatalf("levels=0 should return all 3, got %d", len(d.Bids))
+	}
+}
+
+func TestPageSizeIsBounded(t *testing.T) {
+	h := newServer(t)
+	for i := 0; i < maxPage+5; i++ {
+		do(t, h, "POST", "/orders", `{"symbol":"AAA","side":"BUY","price":`+strconv.Itoa(i+1)+`,"quantity":1}`)
+	}
+	if d := decode[engine.Depth](t, do(t, h, "GET", "/books/AAA?levels=0", "")); len(d.Bids) != maxPage {
+		t.Fatalf("levels=0 must be capped at %d, got %d", maxPage, len(d.Bids))
+	}
+	for _, path := range []string{"/books/AAA?levels=1001", "/trades?symbol=AAA&limit=1001"} {
+		if rec := do(t, h, "GET", path, ""); rec.Code != http.StatusBadRequest || errCode(t, rec) != "bad_request" {
+			t.Errorf("%s: got %d %s", path, rec.Code, rec.Body)
+		}
 	}
 }
 

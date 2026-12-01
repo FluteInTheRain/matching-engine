@@ -19,6 +19,21 @@ make race         # tests with the race detector
 
 Flags: `-addr 127.0.0.1:8080`, `-symbols AAA:1,BBB:5` (symbol:tick size).
 
+### Docker
+
+```
+make docker       # build image matching-engine:dev (static binary, distroless, non-root, ~16 MB)
+make docker-run   # http://127.0.0.1:8080
+```
+
+The server has **no authentication**. Always publish the port on localhost only
+(`-p 127.0.0.1:8080:8080`, what `make docker-run` does); never `-p 8080:8080`.
+
+### Known limits
+
+No authentication, no protection against DNS rebinding (localhost use only), and
+the engine keeps every order and trade in memory (issue #11).
+
 ## API
 
 | Method | Path | What |
@@ -26,8 +41,8 @@ Flags: `-addr 127.0.0.1:8080`, `-symbols AAA:1,BBB:5` (symbol:tick size).
 | POST | `/orders` | `{"symbol":"AAA","side":"BUY","price":100,"quantity":10}` |
 | DELETE | `/orders/{id}` | cancel |
 | GET | `/orders/{id}` | one order |
-| GET | `/books/{symbol}?levels=N` | best bid/ask + depth |
-| GET | `/trades?symbol=AAA&limit=50` | recent trades |
+| GET | `/books/{symbol}?levels=N` | best bid/ask + depth (N from 0 to 1000, 0 = 1000, default 10) |
+| GET | `/trades?symbol=AAA&limit=50` | recent trades (limit 0 to 1000, 0 = 1000, default 50) |
 | GET | `/symbols`, `/healthz` | config, liveness |
 | GET | `/ws?symbol=AAA` | WebSocket: one `snapshot` message, then one `event` message per engine event |
 
