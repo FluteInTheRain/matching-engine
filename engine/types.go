@@ -86,16 +86,22 @@ const (
 // Seq is strictly increasing across the whole engine and never reused.
 // Fields set per Type (the others are zero):
 //
-//	order_accepted:  OrderID
+//	order_accepted:  OrderID, Side, Price, Quantity (the full order as accepted)
 //	trade:           Trade, TakerStatus, MakerStatus
-//	order_cancelled: OrderID, CancelledQuantity
+//	order_cancelled: OrderID, Side, Price, CancelledQuantity
 //
+// Side, Price and Quantity make the stream self-contained: a consumer can
+// rebuild the book from a Depth snapshot plus the events after its Seq.
+
 // Event.Seq and Event.Symbol intentionally repeat Trade.Seq and Trade.Symbol.
 type Event struct {
-	Seq     uint64    `json:"seq"`
-	Type    EventType `json:"type"`
-	Symbol  string    `json:"symbol"`
-	OrderID OrderID   `json:"order_id,omitempty"` // accepted, cancelled
+	Seq      uint64    `json:"seq"`
+	Type     EventType `json:"type"`
+	Symbol   string    `json:"symbol"`
+	OrderID  OrderID   `json:"order_id,omitempty"` // accepted, cancelled
+	Side     Side      `json:"side,omitempty"`     // accepted, cancelled
+	Price    Price     `json:"price,omitempty"`    // accepted, cancelled
+	Quantity Quantity  `json:"quantity,omitempty"` // accepted: the original order quantity
 
 	Trade       *Trade `json:"trade,omitempty"`
 	TakerStatus Status `json:"taker_status,omitempty"` // after the trade
@@ -120,7 +126,12 @@ type Level struct {
 
 // Depth is a consistent snapshot of one book. Bids are best (highest) first,
 // asks are best (lowest) first. BestBid/BestAsk are nil when that side is empty.
+//
+// Seq is the Seq of the last event the engine had produced when the snapshot
+// was taken (engine-wide, so other symbols' events may sit between). A consumer
+// applies only events with Seq greater than this.
 type Depth struct {
+	Seq     uint64  `json:"seq"`
 	Symbol  string  `json:"symbol"`
 	BestBid *Level  `json:"best_bid"`
 	BestAsk *Level  `json:"best_ask"`

@@ -17,6 +17,7 @@ type Engine struct {
 	seq         uint64
 	lastOrderID OrderID
 	lastTradeID TradeID
+	subs        map[string]map[*Subscription]struct{} // by symbol; see subscribe.go
 }
 
 // New creates an engine for the given symbols.
@@ -94,11 +95,15 @@ func (e *Engine) Submit(n NewOrder) (Result, error) {
 	o.Sequence = acceptedSeq
 	e.orders[o.ID] = o
 
-	events := []Event{{Seq: acceptedSeq, Type: EventAccepted, Symbol: o.Symbol, OrderID: o.ID}}
+	events := []Event{{
+		Seq: acceptedSeq, Type: EventAccepted, Symbol: o.Symbol, OrderID: o.ID,
+		Side: o.Side, Price: o.Price, Quantity: o.Quantity,
+	}}
 	events = e.match(b, o, events)
 	if o.Remaining() > 0 {
 		b.rest(o)
 	}
+	e.publish(events)
 	return Result{Order: *o, Events: events}, nil
 }
 
@@ -181,8 +186,9 @@ func (e *Engine) Cancel(id OrderID) (Result, error) {
 	o.Status = StatusCancelled
 	ev := Event{
 		Seq: e.nextSeq(), Type: EventCancelled, Symbol: o.Symbol,
-		OrderID: o.ID, CancelledQuantity: remaining,
+		OrderID: o.ID, Side: o.Side, Price: o.Price, CancelledQuantity: remaining,
 	}
+	e.publish([]Event{ev})
 	return Result{Order: *o, Events: []Event{ev}}, nil
 }
 
@@ -206,14 +212,19 @@ func (e *Engine) Depth(symbol string, levels int) (Depth, error) {
 	if !ok {
 		return Depth{}, newError(CodeUnknownSymbol, "unknown symbol %q", symbol)
 	}
-	d := Depth{Symbol: symbol, Bids: b.bids.top(levels), Asks: b.asks.top(levels)}
+	return e.depthLocked(b, levels), nil
+}
+
+// depthLocked builds a snapshot. Caller holds e.mu.
+func (e *Engine) depthLocked(b *book, levels int) Depth {
+	d := Depth{Seq: e.seq, Symbol: b.symbol, Bids: b.bids.top(levels), Asks: b.asks.top(levels)}
 	if l := b.bids.best(); l != nil {
 		d.BestBid = &Level{Price: l.price, Quantity: l.total, Orders: l.orders.Len()}
 	}
 	if l := b.asks.best(); l != nil {
 		d.BestAsk = &Level{Price: l.price, Quantity: l.total, Orders: l.orders.Len()}
 	}
-	return d, nil
+	return d
 }
 
 // Trades returns the most recent trades for a symbol, oldest first.
