@@ -35,6 +35,7 @@ func Handler(e *engine.Engine) http.Handler {
 	mux.HandleFunc("DELETE /orders/{id}", s.cancel)
 	mux.HandleFunc("GET /books/{symbol}", s.book)
 	mux.HandleFunc("GET /trades", s.trades)
+	mux.HandleFunc("GET /ws", s.ws)
 	return mux
 }
 

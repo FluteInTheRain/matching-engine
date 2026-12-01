@@ -29,6 +29,16 @@ Flags: `-addr 127.0.0.1:8080`, `-symbols AAA:1,BBB:5` (symbol:tick size).
 | GET | `/books/{symbol}?levels=N` | best bid/ask + depth |
 | GET | `/trades?symbol=AAA&limit=50` | recent trades |
 | GET | `/symbols`, `/healthz` | config, liveness |
+| GET | `/ws?symbol=AAA` | WebSocket: one `snapshot` message, then one `event` message per engine event |
+
+### WebSocket stream
+
+Frames are JSON: `{"type":"snapshot","depth":{...,"seq":N}}` first, then
+`{"type":"event","event":{...}}`. Apply only events with `seq` greater than the
+snapshot's. Events carry side, price and quantity so the book can be rebuilt (the
+demo page does exactly that). `seq` is engine-wide, so it can skip numbers used by
+other symbols. A client too slow to keep up is closed with code 1013; reconnect to
+get a fresh snapshot. Cross-origin browsers are refused. Design: hub ADR-0010.
 
 Price and quantity are integers (ADR-0002). `POST` and `DELETE` return `{"order": ..., "events": [...]}`,
 the ordered list of everything that happened (ADR-0005). Errors: `{"error":{"code","message"}}`.

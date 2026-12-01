@@ -80,17 +80,67 @@ function rows(levels, cls, reverse) {
   return list.map(l => `<tr class="${cls}"><td>${l.price}</td><td>${l.quantity}</td><td>${l.orders}</td></tr>`).join('');
 }
 
-async function refresh() {
+// Live view over WebSocket (ADR-0010): the server sends one snapshot, then one
+// message per engine event. We keep the book as price -> {quantity, orders} and
+// apply each event; this is the same logic any consumer (e.g. market data) needs.
+let ws = null, wsSymbol = '', retry = null;
+let bids = new Map(), asks = new Map(), takers = new Map(), trades = [];
+
+function loadSnapshot(d) {
+  bids = new Map(d.bids.map(l => [l.price, { quantity: l.quantity, orders: l.orders }]));
+  asks = new Map(d.asks.map(l => [l.price, { quantity: l.quantity, orders: l.orders }]));
+  takers = new Map();
+}
+
+function level(side, price) {
+  const m = side === 'BUY' ? bids : asks;
+  if (!m.has(price)) m.set(price, { quantity: 0, orders: 0 });
+  return m.get(price);
+}
+
+function applyEvent(ev) {
+  if (ev.type === 'order_accepted') {
+    const l = level(ev.side, ev.price); l.quantity += ev.quantity; l.orders++;
+    takers.set(ev.order_id, { side: ev.side, price: ev.price });
+  } else if (ev.type === 'trade') {
+    const t = ev.trade, makerSide = t.taker_side === 'BUY' ? 'SELL' : 'BUY';
+    const m = level(makerSide, t.price); m.quantity -= t.quantity; if (ev.maker_status === 'FILLED') m.orders--;
+    const ref = takers.get(t.taker_side === 'BUY' ? t.buy_order_id : t.sell_order_id);
+    if (ref) { const k = level(t.taker_side, ref.price); k.quantity -= t.quantity; if (ev.taker_status === 'FILLED') k.orders--; }
+    if (!trades.some(x => x.id === t.id)) trades.unshift(t);
+    trades = trades.slice(0, 10);
+  } else if (ev.type === 'order_cancelled') {
+    const l = level(ev.side, ev.price); l.quantity -= ev.cancelled_quantity; l.orders--;
+  }
+}
+
+function render() {
+  const live = m => [...m].filter(([, l]) => l.quantity > 0).map(([price, l]) => ({ price, ...l }));
+  const b = live(bids).sort((x, y) => y.price - x.price), a = live(asks).sort((x, y) => x.price - y.price);
+  $('bb').textContent = b.length ? b[0].price : '-';
+  $('ba').textContent = a.length ? a[0].price : '-';
+  $('asks').innerHTML = rows(a.slice(0, 10), 'ask', true);  // highest ask on top, best ask next to the spread
+  $('bids').innerHTML = rows(b.slice(0, 10), 'bid', false);
+  $('trades').innerHTML = trades.map(x => `<tr><td>${x.id}</td><td>${x.price}</td><td>${x.quantity}</td><td>${x.taker_side}</td></tr>`).join('');
+}
+
+async function connect() {
   const s = $('symbol').value; if (!s) return;
   $('sym').textContent = s;
-  try {
-    const [d, t] = await Promise.all([api('GET', `/books/${s}?levels=10`), api('GET', `/trades?symbol=${s}&limit=10`)]);
-    $('bb').textContent = d.best_bid ? d.best_bid.price : '-';
-    $('ba').textContent = d.best_ask ? d.best_ask.price : '-';
-    $('asks').innerHTML = rows(d.asks, 'ask', true);   // highest ask on top, best ask next to the spread
-    $('bids').innerHTML = rows(d.bids, 'bid', false);
-    $('trades').innerHTML = [...t].reverse().map(x => `<tr><td>${x.id}</td><td>${x.price}</td><td>${x.quantity}</td><td>${x.taker_side}</td></tr>`).join('');
-  } catch (e) { msg(e.message, 'err'); }
+  clearTimeout(retry);
+  if (ws) { ws.onclose = null; ws.close(); }
+  wsSymbol = s; trades = [];
+  try { trades = (await api('GET', `/trades?symbol=${s}&limit=10`)).reverse(); } catch (e) { msg(e.message, 'err'); }
+  let seq = 0;
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?symbol=${s}`);
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'snapshot') { loadSnapshot(m.depth); seq = m.depth.seq; }
+    else if (m.event.seq > seq) { applyEvent(m.event); seq = m.event.seq; }
+    render();
+  };
+  // Closed by the server (e.g. we were too slow): reconnect for a fresh snapshot.
+  ws.onclose = () => { if (wsSymbol === s) retry = setTimeout(connect, 1000); };
 }
 
 $('orderForm').addEventListener('submit', async ev => {
@@ -99,7 +149,6 @@ $('orderForm').addEventListener('submit', async ev => {
     const r = await api('POST', '/orders', { symbol: $('symbol').value, side: $('side').value, price: +$('price').value, quantity: +$('qty').value });
     const n = r.events.filter(e => e.type === 'trade').length;
     msg(`Order #${r.order.id} ${r.order.status}, filled ${r.order.filled_quantity}/${r.order.quantity} in ${n} trade(s)`, 'ok');
-    refresh();
   } catch (e) { msg(e.message, 'err'); }
 });
 
@@ -108,17 +157,15 @@ $('cancelForm').addEventListener('submit', async ev => {
   try {
     const r = await api('DELETE', `/orders/${$('cid').value}`);
     msg(`Order #${r.order.id} ${r.order.status}`, 'ok');
-    refresh();
   } catch (e) { msg(e.message, 'err'); }
 });
 
-$('symbol').addEventListener('change', refresh);
+$('symbol').addEventListener('change', connect);
 
 (async () => {
   const syms = await api('GET', '/symbols');
   $('symbol').innerHTML = syms.map(s => `<option>${s.symbol}</option>`).join('');
-  refresh();
-  setInterval(refresh, 1000);
+  connect();
 })();
 </script>
 </body>
