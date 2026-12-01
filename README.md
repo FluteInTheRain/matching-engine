@@ -62,13 +62,12 @@ price while the prices cross; anything left over rests in the book.
 
 Example: resting asks `5 @ 100`, `3 @ 100`, `4 @ 101`, then `BUY 10 @ 101` arrives.
 
-| Trade | Quantity | Price | Against |
-|---|---|---|---|
-| 1 | 5 | 100 | first ask at 100 |
-| 2 | 3 | 100 | second ask at 100 |
-| 3 | 2 | 101 | the ask at 101, which keeps 2 |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/sweep-dark.svg">
+  <img alt="A buy of 10 at 101 trades 5 at 100 with A1, 3 at 100 with A2 and 2 at 101 with A3. The buyer is filled in full and A3 keeps 2." src="docs/img/sweep-light.svg">
+</picture>
 
-The buyer is filled in full and pays 100 for the first 8, better than the 101 limit.
+The buyer is filled in full and pays 100 for the first 8, better than its 101 limit.
 Order states: `NEW`, `PARTIALLY_FILLED`, `FILLED`, `CANCELLED`. Invalid orders are rejected
 with an error code, receive no ID, and leave the book untouched.
 
@@ -129,28 +128,35 @@ and quantity, so a client can rebuild the book exactly (the demo page does this)
 The engine never waits for a client. A client that falls too far behind is closed with
 code `1013`; reconnect to receive a fresh snapshot. Cross-origin browsers are refused.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/stream-dark.svg">
+  <img alt="The client connects, receives a snapshot then events. The engine never waits: a client that falls behind is closed with code 1013 and reconnects." src="docs/img/stream-light.svg">
+</picture>
+
 ## Architecture
 
-```mermaid
-flowchart LR
-  C["Clients: browser, curl, scripts"] -->|"HTTP"| A["internal/api"]
-  C <-->|"WebSocket"| A
-  A --> E["engine"]
-  E --> B1["order book AAA"]
-  E --> B2["order book BBB"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-dark.svg">
+  <img alt="Clients call the API layer over HTTP and WebSocket. The API layer calls the engine, which holds one order book per symbol and all trading rules." src="docs/img/architecture-light.svg">
+</picture>
 
 ```
 cmd/exchange/    entry point: flags, wiring, graceful shutdown
 internal/api/    REST routes, WebSocket stream, embedded demo page
 engine/          the core: types, validation, matching, order books, subscriptions
 experiments/     isolated benchmark of the book's container (separate Go module)
+docs/img/        the diagrams above; regenerate with `python3 docs/img/generate.py`
 ```
 
 Each symbol has its own book. A side is a slice of price levels kept sorted so the best
 price is last; each level holds a FIFO queue of orders and its total quantity, and a map
 from order ID to queue position makes cancels O(1). The whole engine is guarded by one mutex,
 so concurrent calls behave as if they ran one after another.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/book-dark.svg">
+  <img alt="Each side of the book is a slice of price levels sorted so the best price is last. Each level holds a first-in-first-out queue of orders and its total quantity. A map from order ID to position makes cancels one step." src="docs/img/book-light.svg">
+</picture>
 
 ## Design decisions
 
