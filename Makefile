@@ -1,4 +1,4 @@
-.PHONY: test race vet fmt run demo build
+.PHONY: test race vet fmt run demo build bench
 
 test:
 	go test ./...
@@ -20,3 +20,7 @@ run:
 
 demo:
 	./scripts/demo.sh
+
+# Baseline book benchmarks (M3). -count=3 to see run-to-run noise.
+bench:
+	go test -run '^$$' -bench . -benchmem -benchtime=500ms -count=3 ./engine
