@@ -385,14 +385,16 @@ func TestEventFieldsPerType(t *testing.T) {
 	c := cancel(t, e, a.ID)
 
 	acc, tr := r.Events[0], r.Events[1]
-	if acc.Type != EventAccepted || acc.Trade != nil || acc.TakerStatus != "" || acc.MakerStatus != "" || acc.CancelledQuantity != 0 || acc.OrderID == 0 {
+	if acc.Type != EventAccepted || acc.Trade != nil || acc.TakerStatus != "" || acc.MakerStatus != "" || acc.CancelledQuantity != 0 || acc.OrderID == 0 ||
+		acc.Side != Buy || acc.Price != 100 || acc.Quantity != 1 {
 		t.Fatalf("accepted event = %+v", acc)
 	}
 	if tr.Type != EventTrade || tr.Trade == nil || tr.OrderID != 0 || tr.CancelledQuantity != 0 || tr.TakerStatus != StatusFilled || tr.MakerStatus != StatusPartiallyFilled {
 		t.Fatalf("trade event = %+v", tr)
 	}
 	can := c.Events[0]
-	if can.Type != EventCancelled || can.Trade != nil || can.TakerStatus != "" || can.MakerStatus != "" || can.OrderID != a.ID || can.CancelledQuantity != 1 {
+	if can.Type != EventCancelled || can.Trade != nil || can.TakerStatus != "" || can.MakerStatus != "" || can.OrderID != a.ID || can.CancelledQuantity != 1 ||
+		can.Side != Sell || can.Price != 100 || can.Quantity != 0 {
 		t.Fatalf("cancel event = %+v", can)
 	}
 }
