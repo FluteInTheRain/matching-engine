@@ -90,3 +90,22 @@ func BenchmarkParallelReadMostly(b *testing.B) {
 		}
 	})
 }
+
+// Reads only, one symbol: the best case for a read lock.
+func BenchmarkParallelReadOnly(b *testing.B) {
+	e, names := multiSymbolEngine(b)
+	for i := 0; i < 50; i++ {
+		if _, err := e.Submit(NewOrder{Symbol: names[0], Side: Buy, Price: 1000 + Price(i), Quantity: 1}); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			if _, err := e.Depth(names[0], 10); err != nil {
+				b.Error(err)
+			}
+		}
+	})
+}
