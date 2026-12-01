@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/FluteInTheRain/matching-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/FluteInTheRain/matching-engine/actions/workflows/ci.yml)
 ![Go](https://img.shields.io/badge/go-1.27%2B-00ADD8?logo=go&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A limit order book and matching engine written in Go. It matches orders by
 price-time priority, supports partial fills and cancels, and publishes every
@@ -225,6 +226,10 @@ help under a 90% read, 10% write mix. The isolated container benchmark is in
   trade, so memory grows without bound ([#11](https://github.com/FluteInTheRain/matching-engine/issues/11)).
 - **Limit orders only.** No market orders and no time-in-force options.
 - **One lock for the whole engine.** Simple and correct, but operations never run in parallel.
+
+## License
+
+[MIT](LICENSE). The diagram icons keep their own licences, listed in [`docs/img/icons/README.md`](docs/img/icons/README.md).
 
 ## Project context
 
