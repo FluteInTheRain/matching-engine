@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-label="Each side of the book is a slice of price levels sorted so the best price is last. Each level holds a first-in-first-out queue of orders and its total quantity. A map from order ID to position makes cancels one step." font-family="'Noto Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="20" y="28" font-size="16" font-weight="700" fill="#EFECE5" text-anchor="start">Bids, one symbol</text>
+<line x1="20" y1="62" x2="520" y2="62" stroke="#A39A8C" stroke-width="1.2"/>
+<path d="M 480 62 L 513.0 62.0" fill="none" stroke="#A39A8C" stroke-width="1.2"/>
+<polygon points="520,62 511.9,65.9 511.9,58.1" fill="#A39A8C"/>
+<text x="20" y="52" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="start">worst price</text>
+<text x="520" y="52" font-size="13" font-weight="700" fill="#E2685A" text-anchor="end">best price (last)</text>
+<rect x="20" y="80" width="110" height="50" rx="6" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="75" y="102" font-size="14" font-weight="700" fill="#EFECE5" text-anchor="middle">price 97</text>
+<text x="75" y="120" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">total 8</text>
+<rect x="20" y="154" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="75" y="176" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 1 · 5</text>
+<rect x="20" y="196" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="75" y="218" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 2 · 3</text>
+<line x1="75" y1="130" x2="75" y2="154" stroke="#A39A8C" stroke-width="1.2"/>
+<rect x="150" y="80" width="110" height="50" rx="6" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="205" y="102" font-size="14" font-weight="700" fill="#EFECE5" text-anchor="middle">price 98</text>
+<text x="205" y="120" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">total 6</text>
+<rect x="150" y="154" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="205" y="176" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 3 · 6</text>
+<line x1="205" y1="130" x2="205" y2="154" stroke="#A39A8C" stroke-width="1.2"/>
+<rect x="280" y="80" width="110" height="50" rx="6" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="335" y="102" font-size="14" font-weight="700" fill="#EFECE5" text-anchor="middle">price 99</text>
+<text x="335" y="120" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">total 3</text>
+<rect x="280" y="154" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="335" y="176" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 4 · 3</text>
+<line x1="335" y1="130" x2="335" y2="154" stroke="#A39A8C" stroke-width="1.2"/>
+<rect x="410" y="80" width="110" height="50" rx="6" fill="#362520" stroke="#E2685A" stroke-width="1.5"/>
+<text x="465" y="102" font-size="14" font-weight="700" fill="#EFECE5" text-anchor="middle">price 100</text>
+<text x="465" y="120" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">total 5</text>
+<rect x="410" y="154" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="465" y="176" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 7 · 2</text>
+<rect x="410" y="196" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="465" y="218" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 9 · 1</text>
+<rect x="410" y="238" width="110" height="34" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="465" y="260" font-size="13" font-weight="600" fill="#EFECE5" text-anchor="middle">order 12 · 2</text>
+<line x1="465" y1="130" x2="465" y2="154" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="20" y="304" font-size="14" font-weight="400" fill="#D2CCC0" text-anchor="start">Each price is a queue: the first order in is traded first.</text>
+<text x="20" y="326" font-size="14" font-weight="400" fill="#D2CCC0" text-anchor="start">The level keeps the total still waiting, so depth needs no counting.</text>
+<rect x="580" y="80" width="300" height="150" rx="6" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="596" y="106" font-size="15" font-weight="700" fill="#EFECE5" text-anchor="start">Lookup by order ID</text>
+<text x="596" y="128" font-size="13" font-weight="400" fill="#D2CCC0" text-anchor="start">order 7   →  price 100, 1st in queue</text>
+<text x="596" y="148" font-size="13" font-weight="400" fill="#D2CCC0" text-anchor="start">order 9   →  price 100, 2nd in queue</text>
+<text x="596" y="168" font-size="13" font-weight="400" fill="#D2CCC0" text-anchor="start">order 12  →  price 100, 3rd in queue</text>
+<text x="596" y="188" font-size="13" font-weight="400" fill="#D2CCC0" text-anchor="start">order 4   →  price 99, 1st in queue</text>
+<text x="596" y="214" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="start">one entry per resting order</text>
+<text x="580" y="262" font-size="14" font-weight="600" fill="#E2685A" text-anchor="start">Cancel finds the order in one step,</text>
+<text x="580" y="282" font-size="14" font-weight="600" fill="#E2685A" text-anchor="start">removes it from its queue, and drops</text>
+<text x="580" y="302" font-size="14" font-weight="600" fill="#E2685A" text-anchor="start">the price level if the queue is empty.</text>
+<text x="20" y="360" font-size="14" font-weight="400" fill="#A39A8C" text-anchor="start">Asks use the same layout. They sort by the negative price, so their best price is also last.</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" aria-label="A buy of 10 at 101 trades 5 at 100 with A1, 3 at 100 with A2 and 2 at 101 with A3. The buyer is filled in full and A3 keeps 2." font-family="'Noto Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="20" y="28" font-size="16" font-weight="700" fill="#EFECE5" text-anchor="start">Before: resting sell orders</text>
+<text x="20" y="52" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="start">First in line is leftmost.</text>
+<text x="20" y="108" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="start">Sell at 101</text>
+<text x="20" y="178" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="start">Sell at 100</text>
+<rect x="110" y="80" width="136" height="46" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="178.0" y="108" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="middle">A3 · 4</text>
+<rect x="110" y="150" width="170" height="46" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="195.0" y="178" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="middle">A1 · 5</text>
+<rect x="284" y="150" width="102" height="46" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="335.0" y="178" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="middle">A2 · 3</text>
+<path d="M 410 150 L 483.0 150.0" fill="none" stroke="#E2685A" stroke-width="2"/>
+<polygon points="490,150 481.9,153.9 481.9,146.1" fill="#E2685A"/>
+<text x="450" y="120" font-size="15" font-weight="700" fill="#E2685A" text-anchor="middle">BUY 10</text>
+<text x="450" y="140" font-size="14" font-weight="600" fill="#E2685A" text-anchor="middle">at 101</text>
+<text x="500" y="28" font-size="16" font-weight="700" fill="#EFECE5" text-anchor="start">After</text>
+<text x="500" y="52" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="start">A3 keeps 2. Dashed means traded away.</text>
+<text x="500" y="108" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="start">Sell at 101</text>
+<text x="500" y="178" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="start">Sell at 100</text>
+<rect x="590" y="80" width="68" height="46" rx="5" fill="#1E1A14" stroke="#A39A8C" stroke-width="1.2"/>
+<text x="624.0" y="108" font-size="14" font-weight="600" fill="#EFECE5" text-anchor="middle">A3 · 2</text>
+<rect x="662" y="80" width="68" height="46" rx="5" fill="none" stroke="#A39A8C" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="696.0" y="108" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">traded</text>
+<rect x="590" y="150" width="170" height="46" rx="5" fill="none" stroke="#A39A8C" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="675.0" y="178" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">A1 filled</text>
+<rect x="764" y="150" width="102" height="46" rx="5" fill="none" stroke="#A39A8C" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="815.0" y="178" font-size="13" font-weight="400" fill="#A39A8C" text-anchor="middle">A2 filled</text>
+<line x1="20" y1="232" x2="880" y2="232" stroke="#37312A" stroke-width="1"/>
+<text x="20" y="262" font-size="16" font-weight="700" fill="#EFECE5" text-anchor="start">The buyer meets the cheapest, earliest sell orders first:</text>
+<text x="20" y="292" font-size="15" font-weight="400" fill="#D2CCC0" text-anchor="start">1.   5 at 100 with A1</text>
+<text x="20" y="316" font-size="15" font-weight="400" fill="#D2CCC0" text-anchor="start">2.   3 at 100 with A2</text>
+<text x="20" y="340" font-size="15" font-weight="400" fill="#D2CCC0" text-anchor="start">3.   2 at 101 with A3</text>
+<text x="330" y="292" font-size="14" font-weight="400" fill="#A39A8C" text-anchor="start">Each trade uses the price of the order that was already waiting.</text>
+<text x="330" y="316" font-size="14" font-weight="400" fill="#A39A8C" text-anchor="start">The buyer pays 100 for the first 8, better than its 101 limit.</text>
+<text x="330" y="340" font-size="14" font-weight="700" fill="#E2685A" text-anchor="start">Filled in full, so nothing rests.</text>
+</svg>
